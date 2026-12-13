@@ -453,6 +453,11 @@ body::-webkit-scrollbar,
   justify-self: end;
 }
 
+.letter-paper-blank {
+  min-height: 48vh;
+  border-top: 1px dashed rgba(155, 8, 1, 0.22);
+}
+
 .letter-page-index {
   font-family: 'DM Sans', sans-serif;
   font-size: 0.78rem;

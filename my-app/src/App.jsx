@@ -3,6 +3,7 @@ import LoveLetter from './LoveLetter';
 import TenThingsLetter from './TenThingsLetter';
 import VoiceMessages from './VoiceMessages';
 import CameraRoll from './CameraRoll';
+import CatController from './CatController';
 
 const LEFT_HEARTS = [
   { top: '6%', left: '-14px', size: 'clamp(72px, 18vw, 110px)', rotate: -20 },
@@ -307,6 +308,8 @@ export default function App() {
             </form>
           </div>
         )}
+
+        {stage === 'closed' && <CatController />}
 
         {stage === 'letter-love' && (
           <LoveLetter onClose={() => setStage('closed')} />

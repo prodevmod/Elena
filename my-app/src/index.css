@@ -371,14 +371,14 @@ body::-webkit-scrollbar,
   cursor: wait;
 }
 
-.cat-state-grid {
+.cat-action-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-top: 12px;
 }
 
-.cat-state-grid button,
+.cat-action-grid button,
 .cat-disconnect {
   min-height: 42px;
   border: 1px solid rgba(155, 8, 1, 0.2);
@@ -389,7 +389,7 @@ body::-webkit-scrollbar,
   cursor: pointer;
 }
 
-.cat-state-grid button:disabled,
+.cat-action-grid button:disabled,
 .cat-disconnect:disabled {
   opacity: 0.5;
   cursor: not-allowed;

@@ -4,13 +4,11 @@ const SERVICE_UUID = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
 const CONTROL_UUID = '4fafc202-1fb5-459e-8fcc-c5c9c331914b';
 const CARD_UUID = '4fafc203-1fb5-459e-8fcc-c5c9c331914b';
 
-const STATES = [
-  ['IDLE', 'Idle'],
-  ['SLEEPY', 'Sleepy'],
-  ['LOVE', 'Love'],
+const ACTIONS = [
+  ['FEED', 'Feed'],
   ['PET', 'Pet'],
-  ['SURPRISE', 'Surprise'],
-  ['CARD', 'Show card'],
+  ['PLAY', 'Play'],
+  ['CARD', 'Read card'],
 ];
 
 export default function CatController() {
@@ -60,7 +58,7 @@ export default function CatController() {
     }
   }
 
-  async function sendState(command) {
+  async function sendAction(command) {
     const characteristic = controlRef.current;
     if (!characteristic) return;
 
@@ -91,9 +89,9 @@ export default function CatController() {
       <button className="cat-connect" type="button" onClick={connectCat} disabled={connecting || connected}>
         {connecting ? 'Connecting…' : connected ? 'Connected' : 'Connect over Bluetooth'}
       </button>
-      <div className="cat-state-grid">
-        {STATES.map(([command, label]) => (
-          <button key={command} type="button" disabled={!connected} onClick={() => sendState(command)}>
+      <div className="cat-action-grid">
+        {ACTIONS.map(([command, label]) => (
+          <button key={command} type="button" disabled={!connected} onClick={() => sendAction(command)}>
             {label}
           </button>
         ))}

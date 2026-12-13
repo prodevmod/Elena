@@ -435,6 +435,29 @@ body::-webkit-scrollbar,
   cursor: not-allowed;
 }
 
+.letter-pagination {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.letter-pagination .close-letter-btn {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+
+.letter-pagination .close-letter-btn:last-child {
+  justify-self: end;
+}
+
+.letter-page-index {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+}
+
 .cat-disconnect {
   width: 100%;
   margin-top: 8px;

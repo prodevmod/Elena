@@ -1,15 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 const LETTER_PAGES = [
-  [
+  {
+    title: 'Γράμμα προηγούμενου μήνα',
+    paragraphs: [
     'Αγαπημένη Ελενά μου, κάθε μέρα από αυτές τις υπέροχες μέρες που έχουν περάσει, καταλαβαίνω και μαθαίνω όλο και περισσότερους λόγους για τους οποίους σε αγαπώ. Ίσως το πιο γοητευτικό χαρακτηριστικό που σου βρίσκω είναι πως δεν είσαι επιφανειακό άτομο, καθώς ειδικά τον τελευταίο 1 μήνα μου έχεις δείξει πως είσαι πάντα στο πλάι μου και στις πλάκες, αλλά πιο σημαντικό και στις ανησυχίες μου και αυτό το εκτιμώ πάρα πάρα πολύ. Αυτό σε συνδυασμό με το πόσο τέλεια είσαι, με εμπνέει να γίνομαι καλύτερος και να υπομένω κάθε δυσκολία. Σε ευχαριστώ.',
     'Δεν ξέρω πώς τα καταφέρεις, αλλά ακόμα και η πιο απλή στιγμή μαζί σου γίνεται η αγαπημένη μου ανάμνηση. Μια ματιά σου, μια αγκαλιά σου, μια selfie σου, ένα φωνητικό σου, τέσσερα unread messages σου, ένα γέλιο σου ή ένα ριπόστ σου είναι ικανά να αλλάξουν όλη μου τη μέρα και να κάνει την καρδιά μου να χτυπάει πιο γρήγορα.',
-  ],
-  [
     'Ανυπομονώ να σε ξαναδώ. Μακάρι να μπορούσα να κάνω την καρδιά σου να χτυπάει όπως χτυπάει η δική μου κάθε φορά που σε βλέπω, σε ακούω και σε σκέφτομαι. Με κάνεις ακόμη να νιώθω ήρεμος, σίγουρος και πραγματικά ο εαυτός μου και αυτό είναι που δεν θα άλλαζα με τίποτα στον κόσμο.',
     'Είσαι το πιο όμορφο κομμάτι της καθημερινότητάς μου. Ανυπομονώ πάντα για τις βόλτες μετά το σχολείο, ανυπομονώ να ακούω εσένα να μου εξιστορείς για την καθημερινότητά σου και ανυπομονώ να ακούσω το γέλιο σου.',
     'Τελευταίο και πιο σημαντικό, αν δεν το έχεις καταλάβει, σε εκτιμώ πάρα πολύ και ευχαριστώ τον κύριο κάθε μέρα για εσένα.',
-  ],
+    ],
+  },
+  {
+    title: 'Το επόμενο γράμμα',
+    paragraphs: [
+      'Αγαπημένη μου Ελένα, ένας ακόμη μήνας μαζί σου γεμίζει τις μέρες μου με μικρές στιγμές που θέλω να κρατήσω.',
+      'Σε ευχαριστώ που είσαι δίπλα μου, που με κάνεις να γελάω και που μπορώ να είμαι ο εαυτός μου μαζί σου.',
+      'Ανυπομονώ για όσα θα ζήσουμε και για τις αναμνήσεις που θα φτιάξουμε τον επόμενο μήνα. Σε αγαπώ.\n\nΟ μηχανικός σου',
+    ],
+  },
 ];
 
 export default function LoveLetter({ onClose }) {
@@ -71,17 +80,18 @@ export default function LoveLetter({ onClose }) {
 
       <div className="love-letter-container">
         <div className="letter-paper">
-          {LETTER_PAGES[page].map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          <h2 className="letter-heading">{LETTER_PAGES[page].title}</h2>
+          {LETTER_PAGES[page].paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </div>
       </div>
 
-      <nav className="letter-pagination" aria-label="Σελίδες γράμματος">
-        <button type="button" className="close-letter-btn" onClick={() => setPage(0)} disabled={page === 0}>
-          Προηγούμενη
+      <nav className="letter-pagination" aria-label="Γράμματα">
+        <button type="button" className="close-letter-btn" onClick={() => setPage((current) => Math.max(0, current - 1))} disabled={page === 0}>
+          Προηγούμενο γράμμα
         </button>
-        <span aria-live="polite">{page + 1} / {LETTER_PAGES.length}</span>
-        <button type="button" className="close-letter-btn" onClick={() => setPage(1)} disabled={page === LETTER_PAGES.length - 1}>
-          Επόμενη
+        <span aria-live="polite">Γράμμα {page + 1} / {LETTER_PAGES.length}</span>
+        <button type="button" className="close-letter-btn" onClick={() => setPage((current) => Math.min(LETTER_PAGES.length - 1, current + 1))} disabled={page === LETTER_PAGES.length - 1}>
+          Επόμενο γράμμα
         </button>
       </nav>
 

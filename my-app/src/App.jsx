@@ -3,7 +3,8 @@ import LoveLetter from './LoveLetter';
 import TenThingsLetter from './TenThingsLetter';
 import VoiceMessages from './VoiceMessages';
 import CameraRoll from './CameraRoll';
-import CatController from './CatController';
+import MusicPlayer from './MusicPlayer';
+import { supabase } from './supabaseClient';
 
 const LEFT_HEARTS = [
   { top: '6%', left: '-14px', size: 'clamp(72px, 18vw, 110px)', rotate: -20 },
@@ -53,37 +54,50 @@ function getElapsedTime() {
 export default function App() {
   const [elapsed, setElapsed] = useState(getElapsedTime);
   const [stage, setStage] = useState('closed');
-  const [plans, setPlans] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('love-plans')) || DEFAULT_PLANS;
-    } catch {
-      return DEFAULT_PLANS;
-    }
-  });
+  const [plans, setPlans] = useState([]);
   const [newPlan, setNewPlan] = useState('');
 
   useEffect(() => {
-    localStorage.setItem('love-plans', JSON.stringify(plans));
-  }, [plans]);
+    fetchPlans();
+  }, []);
 
-  const addPlan = (event) => {
+  const fetchPlans = async () => {
+    const { data, error } = await supabase.from('plans').select('*');
+    if (error) console.error('Error fetching plans:', error);
+    else setPlans(data || []);
+  };
+
+  const addPlan = async (event) => {
     event.preventDefault();
     const text = newPlan.trim();
     if (!text) return;
 
-    setPlans((currentPlans) => [
-      ...currentPlans,
-      { id: Date.now(), text, done: false },
-    ]);
-    setNewPlan('');
+    const { data, error } = await supabase
+      .from('plans')
+      .insert([{ text, done: false }])
+      .select();
+
+    if (error) console.error('Error adding plan:', error);
+    else {
+      setPlans((currentPlans) => [...currentPlans, ...data]);
+      setNewPlan('');
+    }
   };
 
-  const togglePlan = (id) => {
-    setPlans((currentPlans) =>
-      currentPlans.map((plan) =>
-        plan.id === id ? { ...plan, done: !plan.done } : plan,
-      ),
-    );
+  const togglePlan = async (id, currentDone) => {
+    const { error } = await supabase
+      .from('plans')
+      .update({ done: !currentDone })
+      .eq('id', id);
+
+    if (error) console.error('Error updating plan:', error);
+    else {
+      setPlans((currentPlans) =>
+        currentPlans.map((plan) =>
+          plan.id === id ? { ...plan, done: !currentDone } : plan,
+        ),
+      );
+    }
   };
 
   useEffect(() => {
@@ -114,8 +128,13 @@ export default function App() {
       const timer = setTimeout(() => setStage('letter-camera'), 600);
       return () => clearTimeout(timer);
     }
+    if (stage === 'fading-music') {
+      const timer = setTimeout(() => setStage('letter-music'), 600);
+      return () => clearTimeout(timer);
+    }
   }, [stage]);
-    useEffect(() => {
+
+  useEffect(() => {
     const handleVisibility = () => {
       if (!document.hidden) {
         setElapsed(getElapsedTime());
@@ -124,6 +143,7 @@ export default function App() {
           if (prev === 'fading-ten') return 'letter-ten';
           if (prev === 'fading-audio') return 'letter-audio';
           if (prev === 'fading-camera') return 'letter-camera';
+          if (prev === 'fading-music') return 'letter-music';
           return prev;
         });
       }
@@ -139,13 +159,15 @@ export default function App() {
     stage === 'fading-love' ||
     stage === 'fading-ten' ||
     stage === 'fading-audio' ||
-    stage === 'fading-camera';
+    stage === 'fading-camera' ||
+    stage === 'fading-music';
 
   const isFadingOut =
     stage === 'fading-love' ||
     stage === 'fading-ten' ||
     stage === 'fading-audio' ||
-    stage === 'fading-camera';
+    stage === 'fading-camera' ||
+    stage === 'fading-music';
 
   return (
     <>
@@ -220,7 +242,6 @@ export default function App() {
             <button
               type="button"
               className="card-button"
-
               onClick={() => stage === 'closed' && setStage('opening-love')}
               aria-label="Άνοιξε το γράμμα αγάπης"
             >
@@ -234,7 +255,6 @@ export default function App() {
                 className="card-image"
               />
             </button>
-
 
             <button
               type="button"
@@ -274,6 +294,19 @@ export default function App() {
                 className="camera-card-image"
               />
             </button>
+
+            <button
+              type="button"
+              className="card-button music-button"
+              onClick={() => stage === 'closed' && setStage('fading-music')}
+              aria-label="Your Music"
+            >
+              <img
+                src="/music.png"
+                alt="Your Music"
+                className="music-card-image"
+              />
+            </button>
           </div>
         )}
 
@@ -289,7 +322,7 @@ export default function App() {
                   <input
                     type="checkbox"
                     checked={plan.done}
-                    onChange={() => togglePlan(plan.id)}
+                    onChange={() => togglePlan(plan.id, plan.done)}
                   />
                   <span>{plan.text}</span>
                 </label>
@@ -309,7 +342,7 @@ export default function App() {
           </div>
         )}
 
-        {stage === 'closed' && <CatController />}
+        {/* {stage === 'closed' && <CatController />} */}
 
         {stage === 'letter-love' && (
           <LoveLetter onClose={() => setStage('closed')} />
@@ -325,6 +358,10 @@ export default function App() {
 
         {stage === 'letter-camera' && (
           <CameraRoll onClose={() => setStage('closed')} />
+        )}
+
+        {stage === 'letter-music' && (
+          <MusicPlayer onClose={() => setStage('closed')} />
         )}
       </main>
     </>
